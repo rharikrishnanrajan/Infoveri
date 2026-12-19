@@ -1,8 +1,10 @@
 package com.legaldms.dmsbackend.web;
 
 import com.legaldms.dmsbackend.crypto.FileEncryptionException;
+import com.legaldms.dmsbackend.security.CorrelationIdFilter;
 import com.legaldms.dmsbackend.service.ConflictException;
 import com.legaldms.dmsbackend.service.FileTooLargeException;
+import com.legaldms.dmsbackend.service.RateLimitExceededException;
 import com.legaldms.dmsbackend.service.UnsupportedFileTypeException;
 import com.legaldms.dmsbackend.storage.StorageException;
 import com.legaldms.dmsbackend.web.dto.ErrorResponse;
@@ -12,6 +14,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -112,6 +115,18 @@ public class GlobalExceptionHandler {
         return error(401, "Unauthorized", "Authentication required", request, null, null);
     }
 
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimit(RateLimitExceededException ex,
+                                                         HttpServletRequest request) {
+        return ResponseEntity.status(429)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(new ErrorResponse(
+                        now(), 429, "Too Many Requests", "Too many requests. Try again later.",
+                        request.getRequestURI(), null, "RATE_LIMIT_EXCEEDED",
+                        CorrelationIdFilter.currentRequestId()
+                ));
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex,
                                                              HttpServletRequest request) {
@@ -200,7 +215,8 @@ public class GlobalExceptionHandler {
                                                      HttpServletRequest request,
                                                      List<ErrorResponse.FieldError> fieldErrors) {
         return ResponseEntity.badRequest().body(new ErrorResponse(
-                now(), 400, "Bad Request", message, request.getRequestURI(), fieldErrors
+                now(), 400, "Bad Request", message, request.getRequestURI(), fieldErrors,
+                null, CorrelationIdFilter.currentRequestId()
         ));
     }
 
@@ -211,7 +227,8 @@ public class GlobalExceptionHandler {
                                                 List<ErrorResponse.FieldError> fieldErrors,
                                                 String code) {
         return ResponseEntity.status(status).body(new ErrorResponse(
-                now(), status, error, message, request.getRequestURI(), fieldErrors, code
+                now(), status, error, message, request.getRequestURI(), fieldErrors, code,
+                CorrelationIdFilter.currentRequestId()
         ));
     }
 

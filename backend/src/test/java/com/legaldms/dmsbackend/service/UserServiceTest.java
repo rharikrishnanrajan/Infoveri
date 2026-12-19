@@ -37,6 +37,7 @@ class UserServiceTest {
     private AuditService auditService;
     private AccountLockService accountLockService;
     private NotificationService notificationService;
+    private EmailService emailService;
     private UserService userService;
 
     @BeforeEach
@@ -47,6 +48,7 @@ class UserServiceTest {
         auditService = mock(AuditService.class);
         accountLockService = mock(AccountLockService.class);
         notificationService = mock(NotificationService.class);
+        emailService = mock(EmailService.class);
         userService = new UserService(
                 userRepository,
                 tokenRepository,
@@ -54,6 +56,7 @@ class UserServiceTest {
                 auditService,
                 accountLockService,
                 notificationService,
+                emailService,
                 "http://localhost:5173/"
         );
     }
@@ -128,6 +131,8 @@ class UserServiceTest {
         User user = user(UserStatus.ACTIVE);
         when(userRepository.findByEmailIgnoreCase(user.getEmail())).thenReturn(Optional.of(user));
         when(tokenRepository.save(any(PasswordResetToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(emailService.sendPasswordReset(eq(user), anyString()))
+                .thenReturn(EmailService.DeliveryOutcome.LOGGED);
 
         userService.initiatePasswordReset(user.getEmail(), "127.0.0.1");
 
@@ -139,6 +144,11 @@ class UserServiceTest {
         assertThat(saved.getExpiresAt()).isAfter(OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(29));
         assertThat(saved.getExpiresAt()).isBefore(OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(31));
         verify(tokenRepository).deleteByUserAndUsedAtIsNull(user);
+        ArgumentCaptor<String> linkCaptor = ArgumentCaptor.forClass(String.class);
+        verify(emailService).sendPasswordReset(eq(user), linkCaptor.capture());
+        assertThat(linkCaptor.getValue())
+                .startsWith("http://localhost:5173/reset-password?token=")
+                .doesNotContain(saved.getTokenHash());
         verify(auditService).log(
                 eq(AuditService.Action.PASSWORD_RESET_REQUESTED),
                 eq(user.getId()),
@@ -160,11 +170,15 @@ class UserServiceTest {
     void inviteSetPasswordLinkDoesNotCreatePasswordResetNotification() {
         User invited = user(UserStatus.INVITED);
         when(tokenRepository.save(any(PasswordResetToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(emailService.sendInvite(eq(invited), anyString()))
+                .thenReturn(EmailService.DeliveryOutcome.LOGGED);
 
         userService.issueSetPasswordLink(invited, "invite", "127.0.0.1");
 
         verify(tokenRepository).deleteByUserAndUsedAtIsNull(invited);
         verify(tokenRepository).save(any(PasswordResetToken.class));
+        verify(emailService).sendInvite(eq(invited), anyString());
+        verify(emailService, never()).sendPasswordReset(any(), anyString());
         verify(notificationService, never()).create(any(), anyString(), anyString(), any());
     }
 
@@ -198,7 +212,8 @@ class UserServiceTest {
         PasswordEncoder freshEncoder = mock(PasswordEncoder.class);
         UserService freshService = new UserService(
                 freshRepository, freshTokens, freshEncoder, mock(AuditService.class),
-                mock(AccountLockService.class), mock(NotificationService.class), "http://localhost:5173");
+                mock(AccountLockService.class), mock(NotificationService.class),
+                mock(EmailService.class), "http://localhost:5173");
         freshService.createAdminIfNotExists("", "");
         verifyNoInteractions(freshRepository, freshEncoder);
     }

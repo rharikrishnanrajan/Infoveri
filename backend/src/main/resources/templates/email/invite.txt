@@ -1,0 +1,9 @@
+Hello {{fullName}},
+
+You have been invited to Infoveri, the secure legal document management system.
+
+Set your password using the link below. The link expires in {{expiresMinutes}} minutes and can be used only once:
+
+{{link}}
+
+If you were not expecting this invitation, you can ignore this email.

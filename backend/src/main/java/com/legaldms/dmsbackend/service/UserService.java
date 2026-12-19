@@ -41,6 +41,7 @@ public class UserService {
     private final AuditService auditService;
     private final AccountLockService accountLockService;
     private final NotificationService notificationService;
+    private final EmailService emailService;
     private final String frontendUrl;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -50,6 +51,7 @@ public class UserService {
                        AuditService auditService,
                        AccountLockService accountLockService,
                        NotificationService notificationService,
+                       EmailService emailService,
                        @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
@@ -57,6 +59,7 @@ public class UserService {
         this.auditService = auditService;
         this.accountLockService = accountLockService;
         this.notificationService = notificationService;
+        this.emailService = emailService;
         this.frontendUrl = frontendUrl;
     }
 
@@ -106,8 +109,8 @@ public class UserService {
 
     /**
      * Generates a single active set-password/reset token (only its SHA-256
-     * hash is stored), logs the link as required until email delivery exists,
-     * and writes the audit entry.
+     * hash is stored), delivers the link by email (or logs it in log-only
+     * mode), and writes the audit entry.
      */
     public void issueSetPasswordLink(User user, String purpose, String ipAddress) {
         tokenRepository.deleteByUserAndUsedAtIsNull(user);
@@ -122,12 +125,12 @@ public class UserService {
         resetToken.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(RESET_TOKEN_TTL_MINUTES));
         tokenRepository.save(resetToken);
 
-        // Email delivery comes later; for now the link is logged as required.
-        log.info("Password {} link generated: {}",
-                "invite".equals(purpose) ? "invite/set-password" : "reset",
-                buildResetLink(token));
+        String link = buildResetLink(token);
+        EmailService.DeliveryOutcome delivery = "invite".equals(purpose)
+                ? emailService.sendInvite(user, link)
+                : emailService.sendPasswordReset(user, link);
         Map<String, Object> details = new LinkedHashMap<>();
-        details.put("delivery", "console");
+        details.put("delivery", delivery != null ? delivery.getAuditValue() : "failed");
         details.put("purpose", purpose != null ? purpose : "reset");
         details.put("expiresInMinutes", RESET_TOKEN_TTL_MINUTES);
         auditService.log(AuditService.Action.PASSWORD_RESET_REQUESTED,

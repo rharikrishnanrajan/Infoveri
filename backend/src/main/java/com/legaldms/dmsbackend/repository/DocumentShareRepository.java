@@ -30,6 +30,9 @@ public interface DocumentShareRepository extends JpaRepository<DocumentShare, UU
 
     List<DocumentShare> findBySharedWithAndRevokedAtIsNullAndExpiresAtBefore(User user, OffsetDateTime threshold);
 
+    List<DocumentShare> findByRevokedAtIsNullAndExpiresAtIsNotNullAndExpiresAtAfterAndExpiresAtBefore(
+            OffsetDateTime after, OffsetDateTime before);
+
     @Query("SELECT ds FROM DocumentShare ds WHERE ds.document = :document AND ds.revokedAt IS NULL AND (ds.expiresAt IS NULL OR ds.expiresAt > :now)")
     List<DocumentShare> findActiveSharesForDocument(@Param("document") Document document, @Param("now") OffsetDateTime now);
 

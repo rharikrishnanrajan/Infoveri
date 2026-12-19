@@ -1,11 +1,19 @@
 package com.legaldms.dmsbackend.web;
 
+import com.legaldms.dmsbackend.security.CorrelationIdFilter;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class SecurityErrorWriterTest {
+
+    @AfterEach
+    void clearMdc() {
+        MDC.clear();
+    }
 
     @Test
     void writesJsonErrorWithOptionalCode() throws Exception {
@@ -35,6 +43,17 @@ class SecurityErrorWriterTest {
         assertThat(response.getStatus()).isEqualTo(401);
         assertThat(response.getContentAsString())
                 .contains("\"status\":401")
-                .doesNotContain("\"code\"");
+                .doesNotContain("\"code\"")
+                .doesNotContain("\"requestId\"");
+    }
+
+    @Test
+    void includesCurrentRequestIdWhenCorrelationFilterPopulatedMdc() throws Exception {
+        MDC.put(CorrelationIdFilter.MDC_KEY, "req-abc");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        SecurityErrorWriter.write(response, 403, "Forbidden", "Access denied", "/api/cases", null);
+
+        assertThat(response.getContentAsString()).contains("\"requestId\":\"req-abc\"");
     }
 }

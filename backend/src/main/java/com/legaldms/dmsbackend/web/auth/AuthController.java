@@ -3,10 +3,12 @@ package com.legaldms.dmsbackend.web.auth;
 import com.legaldms.dmsbackend.domain.User;
 import com.legaldms.dmsbackend.domain.enums.UserStatus;
 import com.legaldms.dmsbackend.security.ClientIpResolver;
+import com.legaldms.dmsbackend.security.CorrelationIdFilter;
 import com.legaldms.dmsbackend.security.JwtService;
 import com.legaldms.dmsbackend.security.UserPrincipal;
 import com.legaldms.dmsbackend.service.AccountLockService;
 import com.legaldms.dmsbackend.service.AuditService;
+import com.legaldms.dmsbackend.service.AuthRateLimitService;
 import com.legaldms.dmsbackend.service.LegalAcceptanceService;
 import com.legaldms.dmsbackend.service.UserService;
 import com.legaldms.dmsbackend.web.dto.ErrorResponse;
@@ -50,25 +52,29 @@ public class AuthController {
     private final AuditService auditService;
     private final LegalAcceptanceService legalAcceptanceService;
     private final AccountLockService accountLockService;
+    private final AuthRateLimitService rateLimitService;
 
     public AuthController(AuthenticationManager authenticationManager,
                           JwtService jwtService,
                           UserService userService,
                           AuditService auditService,
                           LegalAcceptanceService legalAcceptanceService,
-                          AccountLockService accountLockService) {
+                          AccountLockService accountLockService,
+                          AuthRateLimitService rateLimitService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
         this.auditService = auditService;
         this.legalAcceptanceService = legalAcceptanceService;
         this.accountLockService = accountLockService;
+        this.rateLimitService = rateLimitService;
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         String identifier = request.identifier().trim();
         String password = request.password();
+        rateLimitService.checkLogin(ClientIpResolver.resolve(httpRequest), identifier);
 
         Optional<User> userOpt = userService.findByEmailOrBadgeId(identifier);
         if (userOpt.isEmpty()) {
@@ -151,15 +157,19 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request,
                                                HttpServletRequest httpRequest) {
+        String ipAddress = ClientIpResolver.resolve(httpRequest);
+        rateLimitService.checkForgotPassword(ipAddress, request.email());
         // Always return 204, whether or not the email exists.
-        userService.initiatePasswordReset(request.email(), ClientIpResolver.resolve(httpRequest));
+        userService.initiatePasswordReset(request.email(), ipAddress);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request,
                                               HttpServletRequest httpRequest) {
-        userService.resetPassword(request.token(), request.newPassword(), ClientIpResolver.resolve(httpRequest));
+        String ipAddress = ClientIpResolver.resolve(httpRequest);
+        rateLimitService.checkResetPassword(ipAddress, request.token());
+        userService.resetPassword(request.token(), request.newPassword(), ipAddress);
         return ResponseEntity.noContent().build();
     }
 
@@ -169,7 +179,8 @@ public class AuthController {
                                                 String code,
                                                 String path) {
         return ResponseEntity.status(status).body(new ErrorResponse(
-                OffsetDateTime.now(ZoneOffset.UTC), status, error, message, path, code
+                OffsetDateTime.now(ZoneOffset.UTC), status, error, message, path, null, code,
+                CorrelationIdFilter.currentRequestId()
         ));
     }
 }

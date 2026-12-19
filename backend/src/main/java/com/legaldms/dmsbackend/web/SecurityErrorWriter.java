@@ -1,6 +1,6 @@
 package com.legaldms.dmsbackend.web;
 
-import com.legaldms.dmsbackend.web.dto.ErrorResponse;
+import com.legaldms.dmsbackend.security.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;
 import tools.jackson.databind.ObjectMapper;
@@ -41,6 +41,10 @@ public final class SecurityErrorWriter {
         body.put("path", path);
         if (code != null) {
             body.put("code", code);
+        }
+        String requestId = CorrelationIdFilter.currentRequestId();
+        if (requestId != null) {
+            body.put("requestId", requestId);
         }
 
         MAPPER.writeValue(response.getWriter(), body);

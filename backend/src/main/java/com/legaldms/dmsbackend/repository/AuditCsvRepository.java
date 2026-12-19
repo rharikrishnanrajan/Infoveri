@@ -3,6 +3,7 @@ package com.legaldms.dmsbackend.repository;
 import com.legaldms.dmsbackend.service.AuditCsvWriter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -51,6 +52,12 @@ public class AuditCsvRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Runs in a read-only transaction so the connection is not in auto-commit
+     * mode; PostgreSQL's JDBC driver only honours fetchSize and streams rows
+     * incrementally when auto-commit is off.
+     */
+    @Transactional(readOnly = true)
     public void streamCsv(OffsetDateTime from, OffsetDateTime to, Writer writer) throws IOException {
         StringBuilder sql = new StringBuilder(BASE_SELECT);
         List<Object> args = new ArrayList<>();

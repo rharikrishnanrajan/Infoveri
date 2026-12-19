@@ -49,10 +49,9 @@ public class FileAnalysisService {
             // An empty text file has no magic bytes; only .txt is accepted in this case.
             rawDetected = "text/plain";
         } else {
-            org.apache.tika.Tika tika = new org.apache.tika.Tika();
-            try (InputStream in = Files.newInputStream(plaintextFile)) {
-                rawDetected = tika.detect(in);
-            }
+            // Detect from the temp file path so container-based OLE2 detection
+            // (DOC) can inspect the file, not just a generic stream's magic bytes.
+            rawDetected = new org.apache.tika.Tika().detect(plaintextFile);
         }
         String baseType = normalizeMime(rawDetected);
         String allowed = ALLOWED_TYPES.get(baseType);
