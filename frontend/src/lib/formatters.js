@@ -28,6 +28,13 @@ export function formatDateTime(value) {
   }).format(date)
 }
 
+export function formatCount(value) {
+  if (value === null || value === undefined || value === '') return '0'
+  const number = Number(value)
+  if (!Number.isFinite(number)) return String(value)
+  return new Intl.NumberFormat().format(number)
+}
+
 export function formatFileSize(bytes) {
   if (!Number.isFinite(bytes) || bytes < 0) return '—'
   if (bytes < 1024) return `${bytes} B`

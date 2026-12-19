@@ -12,6 +12,8 @@ const AUTH_FREE_PATHS = new Set([
   '/forgot-password',
   '/reset-password',
   '/accept-terms',
+  '/terms',
+  '/privacy',
   '/403',
 ])
 

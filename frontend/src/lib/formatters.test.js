@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatClassification,
+  formatCount,
   formatDate,
   formatDateTime,
   formatFileSize,
@@ -16,6 +17,12 @@ describe('formatters', () => {
     expect(shortenHash('abc')).toBe('abc')
     expect(shortenHash('')).toBe('—')
     expect(shortenHash(null)).toBe('—')
+  })
+
+  it('formats counts with locale grouping', () => {
+    expect(formatCount(0)).toBe('0')
+    expect(formatCount(1234)).toBe(new Intl.NumberFormat().format(1234))
+    expect(formatCount(null)).toBe('0')
   })
 
   it('formats file sizes', () => {

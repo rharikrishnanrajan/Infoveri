@@ -8,6 +8,7 @@ export function Card({
   className = '',
   bodyClassName = '',
   as: TagName = 'section',
+  padded = true,
   ...props
 }) {
   const hasHeader = Boolean(title || description || actions)
@@ -15,7 +16,8 @@ export function Card({
   return (
     <TagName
       className={cn(
-        'rounded-card border border-border bg-gradient-to-b from-surface-top to-surface-bottom p-5 shadow-card',
+        'rounded-card border border-border bg-gradient-to-b from-surface-top to-surface-bottom shadow-card',
+        padded ? 'p-5' : '',
         className,
       )}
       {...props}

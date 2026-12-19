@@ -3,7 +3,7 @@ import { Check, Copy } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import { shortenHash } from '../lib/formatters.js'
 
-export function HashText({ hash, className = '', label = 'Copy full hash' }) {
+export function HashText({ hash, className = '', label = 'Copy full hash', full = false }) {
   const [copied, setCopied] = useState(false)
   const timeoutRef = useRef(null)
 
@@ -28,8 +28,11 @@ export function HashText({ hash, className = '', label = 'Copy full hash' }) {
 
   return (
     <span className={cn('inline-flex max-w-full items-center gap-1', className)}>
-      <span className="font-mono text-small text-text-muted" title={hash || undefined}>
-        {shortenHash(hash)}
+      <span
+        className={cn('font-mono text-small text-text-muted', full ? 'break-all' : '')}
+        title={hash || undefined}
+      >
+        {full ? hash || '—' : shortenHash(hash)}
       </span>
       {hash ? (
         <button
