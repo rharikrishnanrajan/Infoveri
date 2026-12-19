@@ -37,6 +37,8 @@
   --logout-hover: #2a0f1a;
   --preview-bg: #120b1d;
   --glow-purple: rgba(124, 58, 237, 0.2);
+  --glow-cyan: rgba(0, 229, 255, 0.18);
   --elevation-card: 0 8px 24px rgba(0, 0, 0, 0.4);
   --elevation-primary: 0 0 18px rgba(0, 229, 255, 0.28);
+  --elevation-logo: 0 0 48px var(--glow-cyan);
 }
