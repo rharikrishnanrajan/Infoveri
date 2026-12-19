@@ -14,7 +14,6 @@ import com.legaldms.dmsbackend.web.dto.RetentionPolicyResponse;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.OffsetDateTime;
@@ -81,7 +80,7 @@ class RetentionPolicyServiceTest {
         assertThat(response.keepUntilCaseClosed()).isTrue();
         verify(auditService).log(eq(AuditService.Action.RETENTION_POLICY_CREATED), eq(admin.getId()),
                 eq(admin.getEmail()), eq("RETENTION_POLICY"), eq(response.id()), eq(null),
-                any(Map.class), eq(IP));
+                org.mockito.ArgumentMatchers.<Map<String, Object>>any(), eq(IP));
     }
 
     @Test
@@ -148,7 +147,7 @@ class RetentionPolicyServiceTest {
         assertThat(policy.getAppliesTo()).containsExactly(DocumentType.JUDGMENT);
         verify(auditService).log(eq(AuditService.Action.RETENTION_POLICY_UPDATED), eq(admin.getId()),
                 eq(admin.getEmail()), eq("RETENTION_POLICY"), eq(policy.getId()), eq(null),
-                any(Map.class), eq(IP));
+                org.mockito.ArgumentMatchers.<Map<String, Object>>any(), eq(IP));
     }
 
     @Test
@@ -174,7 +173,7 @@ class RetentionPolicyServiceTest {
 
         List<RetentionPolicyResponse> result = service.list(new UserPrincipal(viewer), IP);
 
-        assertThat(result).extracting(RetentionPolicyResponse::id).containsExactly(policy.getId());
+        assertThat(result).extracting(p -> p.id()).containsExactly(policy.getId());
     }
 
     @Test

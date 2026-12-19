@@ -142,7 +142,7 @@ public class ApprovalService {
         Sort.Order order = sanitized.getSort().getOrderFor("requestedAt");
         boolean descending = order != null && order.isDescending();
         Comparator<Approval> comparator = Comparator.comparing(
-                Approval::getRequestedAt, Comparator.nullsLast(Comparator.naturalOrder()));
+                a -> a.getRequestedAt(), Comparator.nullsLast(Comparator.naturalOrder()));
         if (descending) {
             comparator = comparator.reversed();
         }

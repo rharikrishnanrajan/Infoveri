@@ -77,7 +77,7 @@ public class AccessPolicy {
             return AccessLevel.EDIT;
         }
         return caseMemberRepository.findByCaseEntityAndUser(caseEntity, user)
-                .map(CaseMember::getAccess)
+                .map(m -> m.getAccess())
                 .orElse(null);
     }
 

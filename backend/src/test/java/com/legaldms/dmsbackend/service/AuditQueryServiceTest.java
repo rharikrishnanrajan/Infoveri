@@ -35,7 +35,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyIterable;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -78,7 +77,7 @@ class AuditQueryServiceTest {
 
         verify(auditService).logAccessDenied(officer.getId(), officer.getEmail(), null, null,
                 "AUDIT", "Role cannot view audit log", IP);
-        verify(auditLogRepository, never()).findAll(any(Specification.class), any(Pageable.class));
+        verify(auditLogRepository, never()).findAll(org.mockito.ArgumentMatchers.<Specification<AuditLog>>any(), any(Pageable.class));
     }
 
     @Test
@@ -99,7 +98,7 @@ class AuditQueryServiceTest {
                 "APPROVAL_APPROVED", "APPROVAL", approvalId, null,
                 Map.of("documentId", approvalDocId.toString(), "status", "APPROVED"));
 
-        when(auditLogRepository.findAll(any(Specification.class), any(Pageable.class)))
+        when(auditLogRepository.findAll(org.mockito.ArgumentMatchers.<Specification<AuditLog>>any(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(documentLog, approvalLog), PageRequest.of(0, 20), 2));
         when(documentRepository.findAllById(anyIterable()))
                 .thenReturn(List.of(document(docId, "FIR 0412"), document(approvalDocId, "Witness statement")));
@@ -131,7 +130,7 @@ class AuditQueryServiceTest {
                 new LinkedHashSet<>(List.of(docId, approvalDocId)));
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(auditLogRepository).findAll(any(Specification.class), pageableCaptor.capture());
+        verify(auditLogRepository).findAll(org.mockito.ArgumentMatchers.<Specification<AuditLog>>any(), pageableCaptor.capture());
         Sort sort = pageableCaptor.getValue().getSort();
         assertThat(sort.getOrderFor("occurredAt").getDirection()).isEqualTo(Sort.Direction.DESC);
         assertThat(sort.getOrderFor("id").getDirection()).isEqualTo(Sort.Direction.DESC);
@@ -147,7 +146,7 @@ class AuditQueryServiceTest {
                 PageRequest.of(0, 20, Sort.by("details")), new UserPrincipal(admin), IP))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Invalid sort field");
-        verify(auditLogRepository, never()).findAll(any(Specification.class), any(Pageable.class));
+        verify(auditLogRepository, never()).findAll(org.mockito.ArgumentMatchers.<Specification<AuditLog>>any(), any(Pageable.class));
     }
 
     @Test

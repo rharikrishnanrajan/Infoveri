@@ -16,17 +16,14 @@ import com.legaldms.dmsbackend.security.UserPrincipal;
 import com.legaldms.dmsbackend.web.dto.ApprovalResponse;
 import com.legaldms.dmsbackend.web.dto.PageResponse;
 import com.legaldms.dmsbackend.web.dto.RequestApprovalRequest;
-import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 

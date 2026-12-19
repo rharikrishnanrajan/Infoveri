@@ -1,6 +1,5 @@
 package com.legaldms.dmsbackend.web.dto;
 
-import com.legaldms.dmsbackend.domain.enums.CaseStatus;
 import com.legaldms.dmsbackend.domain.enums.ClassificationLevel;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

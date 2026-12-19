@@ -24,7 +24,6 @@ import org.springframework.security.access.AccessDeniedException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -147,7 +146,7 @@ class CommentServiceTest {
                 new UserPrincipal(user), IP);
 
         assertThat(page.totalElements()).isEqualTo(1);
-        assertThat(page.content()).extracting(CommentResponse::body).containsExactly("Existing comment");
+        assertThat(page.content()).extracting(c -> c.body()).containsExactly("Existing comment");
     }
 
     private static User user() {

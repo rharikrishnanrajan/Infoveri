@@ -26,19 +26,16 @@ import javax.crypto.spec.SecretKeySpec;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
-import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -408,12 +405,10 @@ class DocumentServiceTest {
 
     /** Keeps test construction explicit without obscuring the MockMultipartFile API. */
     private static final class MultipartFileBuilder {
-        private final String name;
         private final String originalName;
         private final byte[] content;
 
         private MultipartFileBuilder(String name, String originalName, byte[] content) {
-            this.name = name;
             this.originalName = originalName;
             this.content = content;
         }

@@ -2,7 +2,6 @@ package com.legaldms.dmsbackend.web.cases;
 
 import com.legaldms.dmsbackend.domain.enums.CaseStatus;
 import com.legaldms.dmsbackend.security.ClientIpResolver;
-import com.legaldms.dmsbackend.security.UserPrincipal;
 import com.legaldms.dmsbackend.service.CaseService;
 import com.legaldms.dmsbackend.web.CurrentUser;
 import com.legaldms.dmsbackend.web.dto.CaseDetailResponse;

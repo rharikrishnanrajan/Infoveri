@@ -1,6 +1,5 @@
 package com.legaldms.dmsbackend.service;
 
-import com.legaldms.dmsbackend.domain.Approval;
 import com.legaldms.dmsbackend.domain.User;
 import com.legaldms.dmsbackend.domain.enums.ApprovalStatus;
 import com.legaldms.dmsbackend.repository.AccessScope;
@@ -67,7 +66,7 @@ public class DashboardService {
             return 0L;
         }
         return approvalRepository.findPendingForApprover(user, ApprovalStatus.PENDING).stream()
-                .map(Approval::getDocument)
+                .map(a -> a.getDocument())
                 .filter(document -> document != null && accessPolicy.canAccessDocument(user, document))
                 .count();
     }

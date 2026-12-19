@@ -3,7 +3,6 @@ package com.legaldms.dmsbackend.service;
 import com.legaldms.dmsbackend.domain.Case;
 import com.legaldms.dmsbackend.domain.Document;
 import com.legaldms.dmsbackend.domain.DocumentVersion;
-import com.legaldms.dmsbackend.domain.LegalHold;
 import com.legaldms.dmsbackend.domain.RetentionPolicy;
 import com.legaldms.dmsbackend.domain.User;
 import com.legaldms.dmsbackend.domain.enums.ApprovalStatus;
@@ -21,7 +20,6 @@ import com.legaldms.dmsbackend.web.dto.DocumentDetailResponse;
 import com.legaldms.dmsbackend.web.dto.DocumentPermissionsResponse;
 import com.legaldms.dmsbackend.web.dto.DocumentVersionResponse;
 import com.legaldms.dmsbackend.web.dto.LegalHoldSummaryResponse;
-import com.legaldms.dmsbackend.web.dto.RetentionPolicyRefResponse;
 import com.legaldms.dmsbackend.web.dto.SignVersionRequest;
 import com.legaldms.dmsbackend.web.dto.UpdateDocumentRequest;
 import jakarta.persistence.EntityNotFoundException;
@@ -36,7 +34,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -193,7 +190,7 @@ public class DocumentPersistenceService {
         }
 
         int latestVersionNo = documentVersionRepository.findFirstByDocumentOrderByVersionNoDesc(document)
-                .map(DocumentVersion::getVersionNo)
+                .map(v -> v.getVersionNo())
                 .orElse(0);
         if (latestVersionNo + 1 != command.expectedVersionNo()) {
             throw new ConflictException("Document was updated concurrently; retry the upload");

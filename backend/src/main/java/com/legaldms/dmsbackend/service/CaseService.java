@@ -215,7 +215,7 @@ public class CaseService {
         Case caseEntity = findCase(caseId);
         requireCaseAccess(user, caseEntity, ipAddress);
         return caseMemberRepository.findByCaseEntity(caseEntity).stream()
-                .sorted(Comparator.comparing(CaseMember::getAddedAt,
+                .sorted(Comparator.comparing(m -> m.getAddedAt(),
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(CaseMemberResponse::from)
                 .toList();

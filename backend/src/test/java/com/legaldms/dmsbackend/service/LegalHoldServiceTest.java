@@ -170,7 +170,7 @@ class LegalHoldServiceTest {
         assertThat(hold.getReleasedBy()).isSameAs(user);
         verify(legalHoldRepository).saveAndFlush(hold);
         verify(auditService).log(eq(AuditService.Action.LEGAL_HOLD_RELEASED), eq(user.getId()),
-                eq(user.getEmail()), eq(hold.getId()), eq(caseEntity.getId()), any(Map.class), eq(IP));
+                eq(user.getEmail()), eq(hold.getId()), eq(caseEntity.getId()), org.mockito.ArgumentMatchers.<Map<String, Object>>any(), eq(IP));
     }
 
     @Test
@@ -205,7 +205,7 @@ class LegalHoldServiceTest {
 
         List<LegalHoldResponse> result = service.listActive(new UserPrincipal(user));
 
-        assertThat(result).extracting(LegalHoldResponse::id).containsExactly(visible.getId());
+        assertThat(result).extracting(h -> h.id()).containsExactly(visible.getId());
     }
 
     private static User user() {

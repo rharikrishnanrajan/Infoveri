@@ -12,7 +12,6 @@ import com.legaldms.dmsbackend.security.UserPrincipal;
 import com.legaldms.dmsbackend.web.dto.AuditLogResponse;
 import com.legaldms.dmsbackend.web.dto.AuditVerifyResponse;
 import com.legaldms.dmsbackend.web.dto.PageResponse;
-import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
