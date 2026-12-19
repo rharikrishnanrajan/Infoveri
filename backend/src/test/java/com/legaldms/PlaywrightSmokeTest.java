@@ -7,11 +7,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Map;
+
 class PlaywrightSmokeTest {
 
     @Test
     void playwrightLaunchesAndRendersPage() {
-        try (Playwright playwright = Playwright.create();
+        Playwright.CreateOptions options = new Playwright.CreateOptions()
+                .setEnv(Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1"));
+        try (Playwright playwright = Playwright.create(options);
              Browser browser = playwright.chromium().launch()) {
             Page page = browser.newPage();
             page.setContent("<h1>Playwright OK</h1>");
