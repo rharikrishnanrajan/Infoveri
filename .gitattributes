@@ -1,0 +1,26 @@
+# Auto-detect text files and normalize line endings on checkout.
+* text=auto
+
+# Shell scripts: always LF (Docker / Jenkins run on Linux).
+*.sh text eol=lf
+
+# Jenkinsfiles: always LF.
+Jenkinsfile* text eol=lf
+
+# Kubernetes / compose YAML: always LF.
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# Maven wrapper: always LF.
+mvnw text eol=lf
+
+# Windows batch / wrapper: always CRLF.
+*.cmd text eol=crlf
+mvnw.cmd text eol=crlf
+
+# Binary / generated: leave alone.
+*.jar binary
+*.class binary
+*.png binary
+*.jpg binary
+*.ico binary

@@ -6,6 +6,9 @@
 .env
 .env.local
 .env.*.local
+.env.*
+!.env.example
+frontend/.env.local
 *.pem
 *.key
 *.crt
@@ -15,6 +18,7 @@
 # --- Build Artifacts ---
 target/
 build/
+dist/
 *.jar
 *.war
 *.ear
@@ -49,6 +53,17 @@ logs/
 # --- OS ---
 ehthumbs.db
 Desktop.ini
+
+# --- Frontend generated legal pages ---
+frontend/public/legal/
+
+# --- Kubernetes / cluster (real secrets and kubeconfigs never committed) ---
+deploy/k8s/**/secret.yaml
+*.secret.yaml
+.kube/
+kubeconfig
+kubeconfig.yml
+kubeconfig.yaml
 
 # --- Temporary ---
 tmp/

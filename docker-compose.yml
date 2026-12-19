@@ -1,0 +1,48 @@
+# Infoveri - Docker Compose (local development)
+#
+# Builds both images from the repository root using the Dockerfiles in
+# deploy/docker/. No database container: the database is Supabase, configured
+# through the root .env file.
+#
+#   docker compose up --build
+#
+# Backend:  http://localhost:8080   (health: /actuator/health)
+# Frontend: http://localhost:8081   (health: /healthz)
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/docker/backend.Dockerfile
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+    # Encrypted uploads are staged in /tmp before being sent to Supabase.
+    volumes:
+      - backend-tmp:/tmp
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /app/app.jar"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/docker/frontend.Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080/api
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /usr/share/nginx/html/index.html"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  backend-tmp:
