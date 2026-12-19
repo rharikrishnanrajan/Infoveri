@@ -11,9 +11,6 @@ import { Input } from '../../components/Input.jsx'
 import { Select } from '../../components/Select.jsx'
 import { FileDropzone } from '../../components/FileDropzone.jsx'
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024
-const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
-
 export default function UploadDocumentPage() {
   const navigate = useNavigate()
   const { toast } = useToast()
@@ -39,10 +36,6 @@ export default function UploadDocumentPage() {
   const uploadMutation = useMutation({
     mutationFn: async () => {
       if (!selectedFile) throw new Error('No file selected')
-      if (selectedFile.size > MAX_FILE_SIZE) throw new Error('File exceeds 50 MB')
-      if (!ALLOWED_TYPES.includes(selectedFile.type)) {
-        throw new Error('File type not allowed. Use PDF, JPEG, PNG, TXT, DOC or DOCX.')
-      }
       setUploading(true)
       const progressPromise = new Promise((resolve) => {
         const interval = setInterval(() => {

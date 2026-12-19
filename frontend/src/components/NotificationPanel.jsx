@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { CheckCircle2, X } from 'lucide-react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { cn } from '../lib/cn.js'
-import { listNotifications, markNotificationRead, markAllNotificationsRead } from '../../api/notifications.js'
+import { listNotifications, markNotificationRead, markAllNotificationsRead } from '../api/notifications.js'
 
 export function NotificationPanel({ open, onOpenChange, setHasUnread }) {
   const navigate = useNavigate()
