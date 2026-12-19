@@ -1,0 +1,57 @@
+# ===================================================================
+# Infoveri .gitignore
+# ===================================================================
+
+# --- Environment / Secrets ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+
+# --- Build Artifacts ---
+target/
+build/
+*.jar
+*.war
+*.ear
+*.class
+hs_err_pid*.log
+
+# --- IDE / Editor ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Maven ---
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# --- Test / Coverage ---
+jacoco.exec
+coverage/
+*.ec
+
+# --- Logs ---
+*.log
+logs/
+
+# --- OS ---
+ehthumbs.db
+Desktop.ini
+
+# --- Temporary ---
+tmp/
+temp/
+*.tmp
+*.temp

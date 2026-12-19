@@ -1,0 +1,68 @@
+package com.legaldms.dmsbackend.web.user;
+
+import com.legaldms.dmsbackend.domain.enums.UserRole;
+import com.legaldms.dmsbackend.domain.enums.UserStatus;
+import com.legaldms.dmsbackend.security.ClientIpResolver;
+import com.legaldms.dmsbackend.service.UserAdminService;
+import com.legaldms.dmsbackend.web.dto.InviteUserRequest;
+import com.legaldms.dmsbackend.web.dto.PageResponse;
+import com.legaldms.dmsbackend.web.dto.UpdateUserRequest;
+import com.legaldms.dmsbackend.web.dto.UserLookupResponse;
+import com.legaldms.dmsbackend.web.dto.UserResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    private final UserAdminService userAdminService;
+
+    public UserController(UserAdminService userAdminService) {
+        this.userAdminService = userAdminService;
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public PageResponse<UserResponse> list(@RequestParam(required = false) String q,
+                                           @RequestParam(required = false) UserRole role,
+                                           @RequestParam(required = false) UserStatus status,
+                                           Pageable pageable) {
+        return userAdminService.list(q, role, status, pageable);
+    }
+
+    @GetMapping("/lookup")
+    public List<UserLookupResponse> lookup(@RequestParam(required = false) String q,
+                                           @RequestParam(required = false) UserRole role) {
+        return userAdminService.lookup(q, role);
+    }
+
+    @PostMapping("/invite")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponse> invite(@Valid @RequestBody InviteUserRequest request,
+                                               HttpServletRequest httpRequest) {
+        UserResponse created = userAdminService.invite(request, ClientIpResolver.resolve(httpRequest));
+        return ResponseEntity.created(URI.create("/api/users/" + created.id())).body(created);
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserResponse update(@PathVariable UUID id, @RequestBody UpdateUserRequest request) {
+        return userAdminService.update(id, request);
+    }
+}
