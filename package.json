@@ -1,0 +1,26 @@
+{
+  "name": "infoveri",
+  "version": "1.0.0",
+  "description": "Copy this whole folder structure into `D:\\Infoveri` (the folders `prompts`, `docs`, `legal` and `sql` go at the root, next to `backend` and `frontend`). Delete the old prompt files: `INFOVERI_BACKEND_PROMPT.md`, `INFOVERI_BACKEND_PROMPT_COMPLETE.md`, `INFOVERI_FRONTEND_PROMPT.md`, `INFOVERI_MONOREPO_DEVOPS_PROMPT.md`.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rharikrishnanrajan/infoveri.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rharikrishnanrajan/infoveri/issues"
+  },
+  "homepage": "https://github.com/rharikrishnanrajan/infoveri#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}
