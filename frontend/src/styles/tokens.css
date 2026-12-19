@@ -1,0 +1,42 @@
+/* Design tokens from docs/DESIGN.md section 2. */
+:root {
+  /* Brand and base */
+  --bg: #050505;
+  --purple: #3b0a6b;
+  --purple-bright: #7c3aed;
+  --cyan: #00e5ff;
+  --cyan-hover: #5cf0ff;
+
+  /* Surfaces and borders */
+  --surface-top: #150d24;
+  --surface-bottom: #0e0817;
+  --surface-nav: #0a0612;
+  --surface-hover: #1a1030;
+  --border: #2a1a45;
+  --divider: #231538;
+  --border-input: #3a2660;
+  --border-btn: #4b2e7f;
+
+  /* Text */
+  --text: #f2f0f7;
+  --text-muted: #a99fbf;
+  --text-faint: #7e7396;
+
+  /* Status and classification */
+  --danger: #ff8fa3;
+  --warn: #ffc857;
+
+  /* Extended tokens named in DESIGN.md (sections 2 and 6). */
+  --secret-bg: #3a0f22;
+  --secret-fg: #ff8fa3;
+  --warn-bg: #3a2a0a;
+  --warn-fg: #ffc857;
+  --ok-bg: #08323a;
+  --ok-fg: #00e5ff;
+  --banner-border: #0e5b6b;
+  --logout-hover: #2a0f1a;
+  --preview-bg: #120b1d;
+  --glow-purple: rgba(124, 58, 237, 0.2);
+  --elevation-card: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --elevation-primary: 0 0 18px rgba(0, 229, 255, 0.28);
+}

@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  /* Colors */
+  --color-bg: var(--bg);
+  --color-purple: var(--purple);
+  --color-purple-bright: var(--purple-bright);
+  --color-cyan: var(--cyan);
+  --color-cyan-hover: var(--cyan-hover);
+
+  --color-surface-top: var(--surface-top);
+  --color-surface-bottom: var(--surface-bottom);
+  --color-surface-nav: var(--surface-nav);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-border-input: var(--border-input);
+  --color-border-btn: var(--border-btn);
+
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+
+  --color-secret-bg: var(--secret-bg);
+  --color-secret-fg: var(--secret-fg);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-fg: var(--warn-fg);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-fg: var(--ok-fg);
+  --color-banner-border: var(--banner-border);
+  --color-logout-hover: var(--logout-hover);
+  --color-preview-bg: var(--preview-bg);
+
+  /* Typography */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  --text-hero: 46px;
+  --text-hero--line-height: 1.15;
+  --text-hero-mobile: 30px;
+  --text-hero-mobile--line-height: 1.15;
+  --text-wordmark: 46px;
+  --text-wordmark--line-height: 1.1;
+  --text-wordmark-mobile: 34px;
+  --text-wordmark-mobile--line-height: 1.1;
+  --text-page-title: 26px;
+  --text-page-title--line-height: 1.2;
+  --text-page-title--letter-spacing: -0.01em;
+  --text-page-title-mobile: 22px;
+  --text-page-title-mobile--line-height: 1.25;
+  --text-page-title-mobile--letter-spacing: -0.01em;
+  --text-stat: 32px;
+  --text-stat--line-height: 1.1;
+  --text-card-title: 16px;
+  --text-card-title--line-height: 1.35;
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+  --text-small: 13px;
+  --text-small--line-height: 1.45;
+  --text-table-head: 12px;
+  --text-table-head--line-height: 1.4;
+  --text-table-head--letter-spacing: 0.04em;
+  --text-tag: 12px;
+  --text-tag--line-height: 1.2;
+
+  /* Shape and elevation */
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-nav: 8px;
+  --shadow-card: var(--elevation-card);
+  --shadow-primary: var(--elevation-primary);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(60% 50% at 85% 0%, var(--glow-purple), transparent 70%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--cyan);
+    color: var(--bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
